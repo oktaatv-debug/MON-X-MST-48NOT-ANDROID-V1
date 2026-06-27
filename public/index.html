@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MON-X-MST-48NOT ANDROID V4</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#080808;color:#fff;min-height:100vh}
+#gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(135deg,#050505,#251900)}
+.box{width:min(440px,96vw);background:#171717;border:1px solid #555;border-radius:18px;padding:22px;box-shadow:0 20px 80px #000}
+h1,h2{text-align:center;color:#f6b21a;margin:0 0 10px}.muted{text-align:center;color:#bbb;font-size:14px;line-height:1.4}
+input,button,select{width:100%;padding:13px;margin:8px 0;border-radius:10px;font-size:15px}input{background:#090909;color:#fff;border:1px solid #555}
+button{border:0;background:#f6b21a;color:#111;font-weight:bold;cursor:pointer}.blue{background:#1e88e5;color:#fff}.gray{background:#333;color:#fff}
+.msg{color:#ff8080;text-align:center;white-space:pre-line;min-height:20px}
+#app{display:none;min-height:100vh}.top{background:#101010;border-bottom:1px solid #333;padding:8px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;white-space:pre-line;color:#9eff9e;font-size:12px}
+iframe{width:100%;height:calc(100vh - 58px);border:0;background:#111}
+@media screen and (orientation:landscape) and (max-height:620px){.box{max-width:430px;padding:14px;transform:scale(.93)}input,button{padding:9px;margin:5px 0}h2{font-size:21px}.muted{font-size:12px}iframe{height:calc(100vh - 44px)}.top{font-size:11px;padding:5px 8px}}
+</style>
+</head>
+<body>
+<div id="gate">
+ <div class="box">
+  <h2>LOGIN MODUL ONLINE</h2>
+  <p class="muted">Masukkan kode akses dan PIN sebelum membuka kontrol MsT AIRHORN.</p>
+  <input id="code" placeholder="Kode akses, contoh MON-0001" style="text-transform:uppercase">
+  <input id="pin" type="password" placeholder="PIN akses">
+  <button class="blue" onclick="login()">MASUK</button>
+  <button onclick="buy()">PESAN / BELI KODE VIA WHATSAPP</button>
+  <div id="msg" class="msg"></div>
+ </div>
+</div>
+<div id="app">
+ <div class="top">
+  <div id="status">LOGIN AKTIF</div>
+  <button class="gray" onclick="logout()" style="max-width:110px;margin:0;padding:7px">LOGOUT</button>
+ </div>
+ <iframe id="controller" src="/controller.html"></iframe>
+</div>
+<script>
+const API="/api2";
+function deviceId(){let id=localStorage.getItem("mst_v4_device");if(!id){id="DEV-"+Math.random().toString(36).slice(2,10).toUpperCase()+"-"+Date.now().toString(36).toUpperCase();localStorage.setItem("mst_v4_device",id)}return id}
+function buy(){window.open("https://wa.me/6287772877121?text="+encodeURIComponent("Halo admin, saya mau pesan / beli kode akses MON AIRHORN 48 NOT."),"_blank")}
+async function login(){
+ const msg=document.getElementById("msg");
+ const code=(document.getElementById("code").value||"").trim().toUpperCase();
+ const pin=document.getElementById("pin").value||"";
+ if(!code||!pin){msg.innerText="Isi kode dan PIN.";return}
+ msg.innerText="Mengecek akses...";
+ try{
+  const r=await fetch(API+"/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,pin,deviceId:deviceId(),userAgent:navigator.userAgent})});
+  const d=await r.json();
+  if(!d.ok){msg.innerText=d.message||"Login gagal";return}
+  localStorage.setItem("mst_v4_session",JSON.stringify(d.user));
+  unlock(d.user);
+ }catch(e){msg.innerText="Error: "+e.message}
+}
+function unlock(u){document.getElementById("gate").style.display="none";document.getElementById("app").style.display="block";document.getElementById("status").innerText="LOGIN AKTIF\nKode: "+u.code+" | Nama: "+(u.name||"-")+" | Expired: "+(u.expired||"-")}
+function logout(){localStorage.removeItem("mst_v4_session");location.reload()}
+const s=localStorage.getItem("mst_v4_session");if(s){try{unlock(JSON.parse(s))}catch(e){}}
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+MON-X-MST-48NOT_ANDROID V4 FINAL
+
+UPLOAD:
+Upload semua isi folder ini ke GitHub repository Anda.
+
+STRUKTUR:
+public/
+  index.html
+  admin.html
+  controller.html
+  midi/
+functions/
+  api2/
+    login.js
+    admin/
+      login.js
+      users.js
+      midi.js
+    midi/
+      list.js
+      file.js
+wrangler.toml
+seed-users.json
+
+CLOUDFLARE:
+- ADMIN_PASSWORD harus ada di Variables and secrets.
+- Binding KV: MON_USERS
+- Binding R2: MIDI_BUCKET -> mon-midi
+- Deploy ulang setelah upload.
+
+TEST:
+https://project.pages.dev/api2/admin/users
+Harus keluar: {"ok":false,"message":"Unauthorized"}
+
+ADMIN:
+https://project.pages.dev/admin
+atau
+https://project.pages.dev/admin.html
+
+USER:
+https://project.pages.dev/
+
+WA pembelian:
+0877-7287-7121
